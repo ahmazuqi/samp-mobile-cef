@@ -1,0 +1,113 @@
+name: Build samp-mobile-cef
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'src/**'
+      - 'CMakeLists.txt'
+      - 'deps/**'
+      - '.github/workflows/**'
+  workflow_dispatch:   # allow manual trigger from GitHub UI
+
+jobs:
+  build-windows:
+    name: Build Windows (DLL)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Setup MinGW i686
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW32
+          install: >-
+            mingw-w64-i686-gcc
+            mingw-w64-i686-cmake
+            mingw-w64-i686-ninja
+
+      - name: Configure
+        shell: msys2 {0}
+        run: |
+          cmake -S . -B build_win \
+            -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+
+      - name: Build
+        shell: msys2 {0}
+        run: cmake --build build_win
+
+      - name: Upload DLL
+        uses: actions/upload-artifact@v4
+        with:
+          name: samp-mobile-cef-windows
+          path: build_win/samp-mobile-cef.dll
+
+  build-linux:
+    name: Build Linux (SO)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-multilib g++-multilib cmake ninja-build
+
+      - name: Configure
+        run: |
+          cmake -S . -B build_linux \
+            -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_FLAGS="-m32" \
+            -DCMAKE_CXX_FLAGS="-m32" \
+            -DCMAKE_SHARED_LINKER_FLAGS="-m32" \
+            -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+
+      - name: Build
+        run: cmake --build build_linux
+
+      - name: Upload SO
+        uses: actions/upload-artifact@v4
+        with:
+          name: samp-mobile-cef-linux
+          path: build_linux/samp-mobile-cef.so
+
+  release:
+    name: Create Release
+    needs: [build-windows, build-linux]
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - name: Download Windows artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: samp-mobile-cef-windows
+          path: artifacts/
+
+      - name: Download Linux artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: samp-mobile-cef-linux
+          path: artifacts/
+
+      - name: Create/Update Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Latest Build
+          body: |
+            Auto-built from latest commit.
+            
+            **Files:**
+            - `samp-mobile-cef.dll` — Windows (copy ke `components/`)
+            - `samp-mobile-cef.so`  — Linux   (copy ke `components/`)
+          files: |
+            artifacts/samp-mobile-cef.dll
+            artifacts/samp-mobile-cef.so
+          make_latest: true
