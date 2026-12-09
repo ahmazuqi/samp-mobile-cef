@@ -4,6 +4,11 @@ project(samp-mobile-cef CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+# Suppress policy warnings from omp-sdk submodules
+if(POLICY CMP0177)
+    cmake_policy(SET CMP0177 NEW)
+endif()
+
 # ── open.mp SDK ────────────────────────────────────────────────────────
 set(OMP_SDK_DIR "${CMAKE_CURRENT_SOURCE_DIR}/deps/omp-sdk")
 if(NOT EXISTS "${OMP_SDK_DIR}/CMakeLists.txt")
