@@ -236,9 +236,10 @@ class MobileCefComponent final
     , public PlayerConnectEventHandler
 {
 public:
+    PROVIDE_UID(0x4D6F62436566ULL)
+
     StringView      componentName()    const override { return "MobileCEF"; }
     SemanticVersion componentVersion() const override { return {1,0,0,0}; }
-    UID             getUID()                 override { return UID(0x4D6F62436566ULL); }
 
     void onLoad(ICore* c) override {
         gCore    = c;
