@@ -11,6 +11,15 @@ if(NOT EXISTS "${OMP_SDK_DIR}/CMakeLists.txt")
 endif()
 add_subdirectory(${OMP_SDK_DIR} omp-sdk EXCLUDE_FROM_ALL)
 
+# ── AMX headers (not bundled in omp-sdk, must be provided separately) ─
+set(AMX_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/deps/samp-plugin-sdk")
+if(NOT EXISTS "${AMX_INCLUDE_DIR}/amx/amx.h")
+    message(FATAL_ERROR "amx/amx.h not found at ${AMX_INCLUDE_DIR}/amx/amx.h")
+endif()
+
+# Inject amx include path into OMP-SDK so pawn.hpp can resolve <amx/amx.h>
+target_include_directories(OMP-SDK INTERFACE "${AMX_INCLUDE_DIR}")
+
 # ── Component target ───────────────────────────────────────────────────
 add_library(samp-mobile-cef SHARED
     src/main.cpp
@@ -18,6 +27,7 @@ add_library(samp-mobile-cef SHARED
 
 target_include_directories(samp-mobile-cef PRIVATE
     src/
+    "${AMX_INCLUDE_DIR}"
 )
 
 target_link_libraries(samp-mobile-cef PRIVATE
@@ -27,7 +37,7 @@ target_link_libraries(samp-mobile-cef PRIVATE
 # No lib prefix on Linux
 set_target_properties(samp-mobile-cef PROPERTIES PREFIX "")
 
-# ── Install to server components folder ───────────────────────────────
+# ── Install ───────────────────────────────────────────────────────────
 set(SERVER_COMPONENTS_DIR
     "${CMAKE_CURRENT_SOURCE_DIR}/../liberaltown-framework/components"
     CACHE PATH "Path to server components folder")
