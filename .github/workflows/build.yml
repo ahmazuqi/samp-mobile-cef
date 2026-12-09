@@ -37,11 +37,15 @@ jobs:
           cmake -S . -B build_win \
             -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+            -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+            -DCMAKE_SHARED_LINKER_FLAGS="-static-libgcc -static-libstdc++ -static"
 
       - name: Build
         shell: msys2 {0}
-        run: cmake --build build_win
+        run: |
+          cmake --build build_win
+          # Strip debug symbols to reduce size
+          strip build_win/samp-mobile-cef.dll
 
       - name: Upload DLL
         uses: actions/upload-artifact@v4
