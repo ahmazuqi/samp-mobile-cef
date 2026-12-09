@@ -22,36 +22,22 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Setup MinGW i686
-        uses: msys2/setup-msys2@v2
-        with:
-          msystem: MINGW32
-          install: >-
-            mingw-w64-i686-gcc
-            mingw-w64-i686-cmake
-            mingw-w64-i686-ninja
-
-      - name: Configure
-        shell: msys2 {0}
+      - name: Configure (MSVC x86)
         run: |
-          cmake -S . -B build_win \
-            -G Ninja \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
-            -DCMAKE_SHARED_LINKER_FLAGS="-static-libgcc -static-libstdc++ -static"
+          cmake -S . -B build_win `
+            -G "Visual Studio 17 2022" `
+            -A Win32 `
+            -DCMAKE_BUILD_TYPE=Release `
+            -DCMAKE_POLICY_VERSION_MINIMUM=3.5
 
       - name: Build
-        shell: msys2 {0}
-        run: |
-          cmake --build build_win
-          # Strip debug symbols to reduce size
-          strip build_win/samp-mobile-cef.dll
+        run: cmake --build build_win --config Release
 
       - name: Upload DLL
         uses: actions/upload-artifact@v4
         with:
           name: samp-mobile-cef-windows
-          path: build_win/samp-mobile-cef.dll
+          path: build_win/Release/samp-mobile-cef.dll
 
   build-linux:
     name: Build Linux (SO)
