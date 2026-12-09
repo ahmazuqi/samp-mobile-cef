@@ -238,8 +238,11 @@ class MobileCefComponent final
 public:
     PROVIDE_UID(0x4D6F62436566ULL)
 
-    StringView      componentName()    const override { return "MobileCEF"; }
-    SemanticVersion componentVersion() const override { return {1,0,0,0}; }
+    StringView      componentName()    const override {
+        static const nonstd::string_view name("MobileCEF", 9);
+        return name;
+    }
+    SemanticVersion componentVersion() const override { return SemanticVersion(1, 0, 0, 0); }
 
     void onLoad(ICore* c) override {
         gCore    = c;
