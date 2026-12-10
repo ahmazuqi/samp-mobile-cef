@@ -413,8 +413,23 @@ public:
     void onLoad(ICore* c) override {
         gCore    = c;
         gPlayers = &c->getPlayers();
+
+        // Baca config dari config.json omp:
+        //   "mobile_cef": { "ip": "1.2.3.4", "port": 7010, "dir": "scriptfiles" }
+        IConfig& cfg = c->getConfig();
+
+        StringView ipSv = cfg.getString("mobile_cef.ip");
+        if (ipSv.data() && ipSv.length()) s_serverPublicIp = std::string(ipSv.data(), ipSv.length());
+
+        int* portPtr = cfg.getInt("mobile_cef.port");
+        if (portPtr && *portPtr > 0 && *portPtr < 65536) s_httpPort = (uint16_t)*portPtr;
+
+        StringView dirSv = cfg.getString("mobile_cef.dir");
+        if (dirSv.data() && dirSv.length()) s_scriptfilesPath = std::string(dirSv.data(), dirSv.length());
+
         c->logLn(LogLevel::Message,
-            "[MobileCEF] Component loaded. Packet ID: %d", (int)MOBILE_CEF_PACKET_ID);
+            "[MobileCEF] Component loaded. Packet ID: %d  HTTP port: %d",
+            (int)MOBILE_CEF_PACKET_ID, (int)s_httpPort);
     }
 
     void onInit(IComponentList* comps) override {
