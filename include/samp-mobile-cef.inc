@@ -71,6 +71,12 @@ native MobileCef_GetResourceUrl(const resource[], url[], maxlen = sizeof(url));
  */
 native MobileCef_IsMobile(playerid);
 
+/**
+ * Internal: dipanggil ui_mobile_packet.pwn setelah OnIncomingPacket ID 252.
+ * Jangan panggil manual.
+ */
+native MobileCef_HandlePacket(playerid, data[], dataLen);
+
 // ── Browser Management ────────────────────────────────────────────────
 
 /**
